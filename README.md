@@ -1,89 +1,63 @@
-# BlackBox - Virtual Engine
+# Nexus Sessions: setup (3 edits in your NewBlackbox fork)
 
-<p align="center">
-  <img src="assets/usage.gif" alt="BlackBox Banner" width="100%"/>
-</p>
+All edits can be made in the GitHub web editor on your phone.
 
-BlackBox is a virtual engine that allows you to clone and run virtual applications on Android devices without installing APKs. This project works on Android 5.0 to 14.0+ and supports multiple architectures (ARM64, ARMv7, x86).
+## 1. Add the file
+Create this file in your fork and paste in the contents of `Nexus.kt`:
 
-## Overview
+    app/src/main/java/top/niunaijun/blackboxa/nexus/Nexus.kt
 
-This enhanced edition includes bug fixes, stability improvements, and Android 14+ compatibility tailored for modern devices.
+## 2. Add the Shizuku library
+Open `app/build.gradle` and add these two lines inside `dependencies { ... }`:
 
-### Key Features
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
 
-*   **Virtual App Cloning**: Run multiple instances of applications.
-*   **Sandboxed Environment**: Isolated process execution.
-*   **No Root Required**: Runs entirely in userspace.
-*   **Multi-Architecture**: Support for 32-bit and 64-bit apps.
-*   **Device Spoofing**: Modify device information for virtual apps.
-*   **Fake Location**: Spoof GPS coordinates.
+If the file is `build.gradle.kts`, use:
 
-## Requirements
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 
-*   **Android Version**: Android 5.0 (API 21) or higher.
-*   **RAM**: 2GB minimum recommended.
-*   **Architecture**: ARMv7a, ARM64-v8a, x86.
+## 3. Edit the manifest
+Open `app/src/main/AndroidManifest.xml`.
 
-## Build Instructions
+Add next to the other `<uses-permission>` lines (above `<application>`):
 
-### Prerequisites
-*   Android Studio (Arctic Fox or newer)
-*   JDK 17
-*   Android SDK 34+
-*   NDK (Version 29.0.13846066)
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23"/>
 
-### Building from Source
+Add inside `<application> ... </application>`:
 
-```bash
-# Clone the repository
-git clone https://github.com/your-repo/NewBlackbox.git
-cd NewBlackbox
+    <activity
+        android:name="top.niunaijun.blackboxa.nexus.NexusActivity"
+        android:label="Nexus Sessions"
+        android:exported="true"
+        android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|density"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent-filter>
+    </activity>
 
-# Build Debug APK
-./gradlew assembleDebug
+    <provider
+        android:name="rikka.shizuku.ShizukuProvider"
+        android:authorities="${applicationId}.shizuku"
+        android:multiprocess="false"
+        android:enabled="true"
+        android:exported="true"
+        android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
 
-# Build Release APK
-./gradlew assembleRelease
-```
+Leave the original BlackBox launcher alone. You will simply get two icons.
 
-## Integration
+## 4. Build and run
+1. Commit the changes. Open the **Actions** tab and run the repo's build workflow.
+2. Download the debug APK from the finished run and install it.
+3. Open **Nexus Sessions**. Start Shizuku: the Dashboard turns green by itself. Tap **Allow** when Shizuku asks.
+4. Dashboard, then **Add session**:
+   - **Engine clone of an installed app**: makes a separate copy inside the engine.
+   - **Installed app / clone APK (live view)**: a real package. Turn **Live view** ON and its card shows its screen.
+   - **Auto-detect Roblox apps**: adds every installed Roblox app it finds.
 
-To use BlackBox Core in your own project, add the AAR dependency:
-
-```gradle
-dependencies {
-    implementation fileTree(dir: "libs", include: ["*.aar"])
-}
-```
-
-Refer to `Docs.md` for detailed API documentation.
-
-## Troubleshooting
-
-*   **App Crashes**: Check logcat for UID mismatches or permission errors.
-*   **Installation Failures**: Verify potential architecture mismatches or storage permissions.
-*   **Android 15**: Ensure you are using the latest build which handles stricter security policies.
-
-## Credits
-
-*   **Main Developer**: ALEX502
-*   **Original Framework**: VirtualApp, VirtualAPK
-*   **Native Hooks**: Dobby, xDL
-*   **Reflection**: BlackReflection, FreeReflection
-
-## License
-
-Copyright 2022 BlackBox
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-   http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+## If the build fails
+Open the failed run, copy the red error lines, and send them to me. The About tab also shows a log of every Shizuku command and engine call, which helps me fix runtime problems.
